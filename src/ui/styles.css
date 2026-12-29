@@ -1,0 +1,1016 @@
+:root {
+  --metro: #00d8ff;
+  --saint: #ff2e4c;
+  --amber: #ffc857;
+  --ink: #eef5ff;
+  --dim: rgba(214, 228, 248, 0.7);
+  --glass: rgba(6, 9, 18, 0.84);
+  --edge: rgba(200, 220, 255, 0.18);
+  --sans: 'Avenir Next', Avenir, 'Century Gothic', 'Segoe UI', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html,
+body,
+#app,
+#viewport {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050811;
+  font-family: var(--sans);
+  color: var(--ink);
+}
+
+#viewport,
+#hud {
+  position: fixed;
+  inset: 0;
+}
+
+#hud {
+  pointer-events: none;
+  z-index: 10;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+kbd {
+  font-family: var(--mono);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.blue,
+.c-blue {
+  --team: var(--metro);
+}
+
+.red,
+.c-red {
+  --team: var(--saint);
+}
+
+.c-blue,
+.c-red {
+  color: var(--team);
+}
+
+.emblem {
+  width: 20px;
+  height: 20px;
+  color: var(--team);
+}
+
+.tally {
+  height: 14px;
+  color: var(--amber);
+}
+
+.tally-count {
+  font: 700 14px var(--mono);
+  color: var(--amber);
+}
+
+/* ---------- Match HUD ---------- */
+
+.split-divider {
+  position: fixed;
+  inset: 0 auto 0 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(180deg, var(--metro), #fff 50%, var(--saint));
+}
+
+.top-bar {
+  position: fixed;
+  top: 12px;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  z-index: 3;
+}
+
+.team-pill {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  padding: 0 12px;
+  background: var(--glass);
+  border-bottom: 2px solid var(--team);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.team-pill.blue {
+  justify-self: end;
+}
+
+.team-pill.red {
+  justify-self: start;
+}
+
+/* Mirror the red pill so both crests sit at the outer ends. */
+.team-pill.red {
+  flex-direction: row-reverse;
+}
+
+.team-pill .stat {
+  color: var(--dim);
+  font-size: 11px;
+}
+
+.team-pill .marks {
+  display: flex;
+}
+
+.team-pill .marks:empty {
+  display: none;
+}
+
+.center-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px 7px;
+  background: var(--glass);
+}
+
+#match-timer {
+  font: 700 18px/1 var(--mono);
+  letter-spacing: 0.06em;
+}
+
+.clock-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.mini-btn {
+  padding: 2px 7px;
+  border: 1px solid var(--edge);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.mini-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--ink);
+}
+
+/* World labels keep below this banner, beside the mission card and round the breach badge: see layout.ts. */
+.announce-banner {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  padding: 7px 16px;
+  background: var(--glass);
+  border-left: 3px solid var(--amber);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 3;
+}
+
+/* Boot Camp: centre the banner and key strip in the space beside the mission card. */
+.mode-tutorial .announce-banner,
+.mode-tutorial .keys-strip {
+  left: calc(50% + 190px);
+  max-width: calc(100vw - 412px);
+  white-space: normal;
+  width: max-content;
+}
+
+.announce-banner.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.announce-banner[data-tone='blue'] {
+  border-color: var(--metro);
+}
+
+.announce-banner[data-tone='red'] {
+  border-color: var(--saint);
+}
+
+.keys-strip {
+  position: fixed;
+  top: 116px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 4px;
+  padding: 9px 14px;
+  background: rgba(6, 9, 18, 0.94);
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+/* Player panels hug the outer corners, low enough to stay under each mech's feet. */
+.player-hud {
+  position: fixed;
+  bottom: 8px;
+  width: min(250px, calc(50vw - 160px));
+  padding: 6px 9px 7px;
+  background: var(--glass);
+  border-top: 2px solid var(--team);
+  z-index: 2;
+}
+
+.player-hud.blue {
+  left: 8px;
+}
+
+.player-hud.red {
+  right: 8px;
+}
+
+.ph-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.ph-name {
+  color: var(--team);
+}
+
+.ph-mode {
+  color: var(--dim);
+  font-size: 10px;
+}
+
+.ph-mode.is-hover {
+  color: var(--ink);
+}
+
+.ph-units {
+  margin-left: auto;
+  padding: 1px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font: 700 10px/1.2 var(--mono);
+  color: var(--dim);
+  pointer-events: auto;
+  cursor: help;
+}
+
+.ph-units.near-cap {
+  border-color: rgba(255, 184, 48, 0.45);
+  color: var(--amber);
+}
+
+.ph-units.at-cap {
+  border-color: rgba(255, 78, 92, 0.65);
+  background: rgba(255, 78, 92, 0.18);
+  color: #ff6b76;
+}
+
+.ph-points {
+  color: var(--amber);
+}
+
+.ph-points b {
+  font: 700 15px/1 var(--mono);
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  align-items: center;
+  height: 10px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--dim);
+}
+
+.bar {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  transform: scaleX(var(--v, 1));
+  transform-origin: left;
+}
+
+.fill.hp {
+  background: #3df0a0;
+}
+
+.fill.shield {
+  background: #3cc8ff;
+}
+
+.fill.energy {
+  background: var(--amber);
+}
+
+.ph-respawn,
+.ph-toast {
+  position: absolute;
+  inset: auto 0 100% 0;
+  margin-bottom: 6px;
+  padding: 4px 7px;
+  background: var(--glass);
+  color: var(--amber);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.ph-toast {
+  color: var(--ink);
+  border-left: 2px solid var(--team);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.ph-toast.stacked {
+  margin-bottom: 30px;
+}
+
+.ph-lanes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin-top: 5px;
+}
+
+.lane-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 19px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lane-seg kbd {
+  font: 700 9.5px var(--mono);
+  color: var(--amber);
+  opacity: 0.78;
+}
+
+.lane-seg.active {
+  border-color: var(--team);
+  background: color-mix(in srgb, var(--team) 28%, transparent);
+  color: var(--ink);
+}
+
+.lane-seg.active kbd {
+  opacity: 1;
+}
+
+.lane-seg.pinned {
+  border-color: var(--amber);
+  box-shadow: inset 0 0 0 1px rgba(255, 184, 48, 0.35);
+}
+
+.lane-seg .pin-dot {
+  font-style: normal;
+  font: 700 8px var(--mono);
+  color: var(--amber);
+}
+
+.lane-seg .pin-dot:empty {
+  display: none;
+}
+
+.ph-deploy {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.deploy-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 20px;
+  border: 1px solid var(--team);
+  background: color-mix(in srgb, var(--team) 20%, transparent);
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.deploy-btn kbd,
+.deploy-btn em {
+  font: 700 10px var(--mono);
+  color: var(--amber);
+}
+
+.deploy-btn kbd {
+  color: var(--dim);
+}
+
+.deploy-btn:disabled {
+  border-color: rgba(200, 220, 255, 0.12);
+  background: none;
+  color: rgba(214, 228, 248, 0.42);
+  cursor: default;
+}
+
+.deploy-btn:disabled kbd,
+.deploy-btn:disabled em {
+  color: inherit;
+}
+
+.deploy-btn.capped {
+  opacity: 0.56;
+  border-color: rgba(255, 184, 48, 0.45);
+}
+
+.deploy-btn.tutorial-highlight {
+  border-color: var(--amber);
+  background: rgba(255, 200, 87, 0.3);
+  animation: nudge 0.75s infinite alternate;
+}
+
+@keyframes nudge {
+  to {
+    transform: scale(1.07);
+  }
+}
+
+.radar {
+  position: fixed;
+  bottom: 8px;
+  width: 128px;
+  height: 128px;
+  background: var(--glass);
+  border-top: 2px solid var(--team);
+  z-index: 2;
+}
+
+.radar.blue {
+  right: 8px;
+}
+
+.mode-split .radar.blue {
+  right: calc(50% + 10px);
+}
+
+.radar.red {
+  left: calc(50% + 10px);
+}
+
+/* Boot Camp card. Its box is mirrored in layout.ts. */
+.tutorial-card {
+  position: fixed;
+  top: 76px;
+  left: 16px;
+  width: 348px;
+  padding: 13px 15px;
+  background: rgba(6, 9, 18, 0.9);
+  border-left: 3px solid var(--metro);
+  z-index: 4;
+}
+
+.tut-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.tut-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+}
+
+.tut-title {
+  margin-bottom: 5px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.tut-inst {
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.42;
+}
+
+.tut-progress {
+  margin-bottom: 6px;
+  padding: 5px 8px;
+  background: rgba(0, 216, 255, 0.13);
+  color: #7be8ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.tut-hint {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--dim);
+}
+
+/* Curfew breach: two lines close from the top and bottom edge as the tank gets nearer (--close, 0..1). */
+.breach {
+  --team: var(--saint);
+  --reach: calc(5vh + var(--close, 0) * 13vh);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.breach.red {
+  --team: var(--metro);
+}
+
+.mode-split .breach.blue {
+  right: 50%;
+}
+
+.mode-split .breach.red {
+  left: 50%;
+}
+
+.shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 20vh;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--team) 38%, transparent), rgba(3, 4, 10, 0.72) 70%);
+  border-bottom: 2px solid #fff;
+  box-shadow: 0 0 10px var(--team), 0 0 34px var(--team);
+  transition: transform 0.25s linear;
+}
+
+.shade.top {
+  top: -20vh;
+  transform: translateY(var(--reach));
+}
+
+.shade.low {
+  bottom: -20vh;
+  transform: translateY(calc(-1 * var(--reach))) scaleY(-1);
+}
+
+.breach-read {
+  position: absolute;
+  top: 124px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 250px;
+  height: 60px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  background: color-mix(in srgb, var(--team) 42%, #04060e);
+  white-space: nowrap;
+}
+
+.breach-read b {
+  font: 700 26px/1 var(--mono);
+  letter-spacing: 0.02em;
+  animation: alarm 0.5s infinite alternate;
+}
+
+.breach-read span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+@keyframes alarm {
+  to {
+    opacity: 0.7;
+  }
+}
+
+/* ---------- Title ---------- */
+
+.title-overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(4, 6, 14, 0.94), rgba(4, 6, 14, 0.84) 34%, transparent 58%);
+}
+
+.title-stack {
+  --w: min(430px, 56vh, 88vw);
+  position: absolute;
+  left: clamp(20px, 4.4vw, 72px);
+  bottom: clamp(18px, 5vh, 56px);
+  width: var(--w);
+}
+
+.lockup {
+  position: relative;
+}
+
+.wordmark {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.wordmark .cut {
+  filter: drop-shadow(0 0 5px rgba(120, 220, 255, 0.9));
+}
+
+/* The clock sits in the space to the right of HARD and never gets past 22:00. */
+.stuck-clock {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 34%;
+  height: 46.3%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  border: 2px solid var(--saint);
+  background: rgba(40, 2, 10, 0.72);
+  color: #ff5a70;
+}
+
+.stuck-clock b {
+  font: 700 calc(var(--w) * 0.098) / 1 var(--mono);
+  letter-spacing: -0.03em;
+  text-shadow: 0 0 14px rgba(255, 46, 76, 0.75);
+}
+
+.stuck-clock i {
+  display: inline-block;
+  font-style: normal;
+  animation: stuck 2s infinite;
+}
+
+.stuck-clock small {
+  margin-top: 5px;
+  font-size: calc(var(--w) * 0.026);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+@keyframes stuck {
+  0%,
+  88%,
+  100% {
+    transform: none;
+  }
+  91% {
+    transform: translateY(-13%);
+  }
+  95% {
+    transform: translateY(5%);
+  }
+}
+
+.tagline {
+  margin: 16px 0 18px;
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.modes {
+  display: grid;
+  gap: 7px;
+}
+
+.mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 46px;
+  padding: 0 16px;
+  border: 0;
+  border-left: 4px solid var(--metro);
+  background: rgba(16, 24, 44, 0.88);
+  text-align: left;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.mode-btn b {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mode-btn span {
+  font-size: 12px;
+  color: var(--dim);
+  text-align: right;
+}
+
+.mode-btn:hover {
+  transform: translateX(6px);
+  background: rgba(34, 50, 86, 0.95);
+}
+
+.mode-btn.primary {
+  background: var(--metro);
+  color: #03121c;
+}
+
+.mode-btn.primary span {
+  color: rgba(3, 18, 28, 0.8);
+}
+
+.mode-btn.primary:hover {
+  background: #6be9ff;
+}
+
+.mode-btn.saint {
+  border-color: var(--saint);
+}
+
+.difficulty {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.diff-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 50px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  background: rgba(16, 24, 44, 0.72);
+  text-align: left;
+  opacity: 0.66;
+}
+
+.diff-btn:hover {
+  opacity: 1;
+}
+
+.diff-btn[aria-pressed='true'] {
+  border-color: var(--saint);
+  background: rgba(70, 8, 22, 0.86);
+  opacity: 1;
+}
+
+.diff-btn b {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+
+.diff-btn small {
+  font-size: 11px;
+  color: var(--dim);
+}
+
+.eye {
+  flex: none;
+  width: 42px;
+}
+
+.controls-toggle {
+  margin-top: 14px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--dim);
+  background: none;
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.controls-toggle:hover,
+.controls-toggle[aria-expanded='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.pads {
+  margin-left: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.controls {
+  position: absolute;
+  right: clamp(20px, 4.4vw, 72px);
+  bottom: clamp(18px, 5vh, 56px);
+  width: min(430px, 88vw);
+  padding: 16px 18px;
+  background: rgba(6, 9, 18, 0.92);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.controls dt {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.controls dd {
+  color: var(--dim);
+}
+
+.controls dd + dt {
+  margin-top: 10px;
+}
+
+/* ---------- Match end: the curfew lines have closed ---------- */
+
+.end-overlay {
+  --team: var(--metro);
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-items: center;
+}
+
+.end-overlay[data-winner='red'] {
+  --team: var(--saint);
+}
+
+.end-band {
+  display: grid;
+  justify-items: center;
+  padding: 34px 20px 30px;
+  background: rgba(4, 6, 14, 0.88);
+  border-block: 2px solid #fff;
+  box-shadow: 0 0 12px var(--team), 0 0 60px var(--team);
+  text-align: center;
+  animation: shut 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes shut {
+  from {
+    clip-path: inset(-40vh 0);
+    transform: scaleY(1.6);
+    opacity: 0;
+  }
+}
+
+.end-lane {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--amber);
+}
+
+.end-band h1 {
+  margin: 4px 0 6px;
+  font-size: clamp(36px, 6.4vw, 78px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--team);
+}
+
+.end-band p {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.end-score {
+  display: flex;
+  gap: 44px;
+  margin-top: 20px;
+}
+
+.end-score > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.end-score .emblem {
+  width: 42px;
+  height: 42px;
+}
+
+.end-score .tally {
+  height: 24px;
+  zoom: 1.35;
+}
+
+.end-score .tally-count {
+  font-size: 24px;
+}
+
+.end-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 30px;
+  margin-top: 20px;
+}
+
+.end-stats b {
+  display: block;
+  font: 700 20px var(--mono);
+}
+
+.end-stats span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--dim);
+}
+
+.end-actions {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.rematch-btn {
+  min-width: 340px;
+  height: 64px;
+  padding: 0 30px;
+  border: 0;
+  background: var(--ink);
+  color: #060912;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  transition: background 0.12s ease;
+}
+
+.rematch-btn:hover {
+  background: var(--team);
+}
+
+.end-actions .mini-btn {
+  padding: 6px 14px;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .team-pill .label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
